@@ -29,6 +29,16 @@ public final class CLIArgumentParser {
 
     private CLIArgumentParser() {}
 
+    /** Project API defaults to preserving existing results. Macro defaults are unchanged. */
+    public static CLIConfig parseProject(String options) {
+        String value = getValue(options, "overwrite");
+        if (value == null) return parse(options + " overwrite=skip");
+        if (!"skip".equalsIgnoreCase(value.trim()) && !"auto".equalsIgnoreCase(value.trim())) {
+            throw new IllegalArgumentException("Use overwrite=skip or overwrite=auto");
+        }
+        return parse(options);
+    }
+
     private static final class CliFatalException extends RuntimeException {
         CliFatalException(String msg) { super(msg); }
     }

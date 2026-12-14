@@ -19,7 +19,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-/** Numerical whole-image measurements. No active window, plots or project settings required. */
+/** Project automation and numerical measurements for images and labelled objects. */
 public final class Flash {
     private Flash() {}
 
@@ -64,8 +64,7 @@ public final class Flash {
             if (requested.add(step)) options.append(step.flag).append(' ');
         }
         options.append("no_aggregate headless=true ").append(settings);
-        if (!settings.matches("(?is).*(?:^|\\s)overwrite\\s*=.*")) options.append(" overwrite=skip");
-        CLIConfig config = CLIArgumentParser.parse(options.toString());
+        CLIConfig config = CLIArgumentParser.parseProject(options.toString());
         if (config == null || !config.isHeadless() || config.isAutoAggregate()
                 || !sameDirectory(project, new File(config.getDirectory()))) {
             throw new IllegalArgumentException("Invalid project options. Check the ImageJ log.");

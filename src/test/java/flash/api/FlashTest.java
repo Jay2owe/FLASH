@@ -64,6 +64,17 @@ public class FlashTest {
         assertEquals(0, result.labels.getStack().getProcessor(3).getf(0, 3), 0);
     }
 
+    @Test public void overwriteNeedsExplicitOptIn() {
+        assertEquals("Auto-Overwrite", Flash.projectConfig(temp.getRoot(), "overwrite=auto",
+                Flash.Step.INTENSITY).getOverwriteBehavior());
+        assertEquals("Skip Existing", Flash.projectConfig(temp.getRoot(), "note=[test overwrite=auto]",
+                Flash.Step.INTENSITY).getOverwriteBehavior());
+    }
+
+    @Test(expected = IllegalArgumentException.class) public void rejectsMisspelledOverwrite() {
+        Flash.projectConfig(temp.getRoot(), "overwrite=skipp", Flash.Step.INTENSITY);
+    }
+
     @Test public void eachStageMapsToOneMacroFlag() throws Exception {
         File project = temp.newFolder("study with spaces");
         for (Flash.Step step : Flash.Step.values()) {
