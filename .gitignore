@@ -39,6 +39,7 @@ Potential_Names.md
 /docs/*
 !/docs/FIJI.md
 !/docs/Intensity-API.md
+!/docs/Objects-API.md
 /Legacy/
 /SVG Concepts/
 /Named Filters/

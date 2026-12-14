@@ -4,6 +4,8 @@
 
 Use this for unfiltered measurements across entire grayscale planes. For region selections, masks, preprocessing, named channels and condition summaries, use the [Fiji project workflow](FIJI.md#run-in-fiji).
 
+For individual objects, see [Count 3D objects and measure a second channel](Objects-API.md).
+
 ## Quick example
 
 In Fiji open **File > New > Script**, choose **Language > Groovy** and paste the following. Run it and choose the extracted [demo/data folder](../demo/data). The output goes to the script console. No plot or project is created.

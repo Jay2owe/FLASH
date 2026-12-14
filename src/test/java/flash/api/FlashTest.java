@@ -19,6 +19,51 @@ import static org.junit.Assert.*;
 public class FlashTest {
     @Rule public TemporaryFolder temp = new TemporaryFolder();
 
+    @Test public void countPracticeObjectsAndRedirectSignal() throws Exception {
+        ImagePlus demo = new ij.io.Opener().openImage("demo/data/Simulated-A01_LH_Demo.tif");
+        ImagePlus[] channels = {Flash.selectStack(demo, 1, 1), Flash.selectStack(demo, 2, 1)};
+        Flash.ObjectResult objects = Flash.countObjects(channels[0], 100);
+        assertEquals(9, objects.count);
+        assertNotNull(objects.labels);
+        assertEquals(9, objects.toTable().size());
+        assertTrue(objects.toTable().getValue("Mean", 0) >= 520);
+        Flash.ObjectResult signal = Flash.measureObjects(objects.labels, channels[1]);
+        assertEquals(9, signal.count);
+        assertEquals(310, signal.toTable().getValue("Mean", 0), 26);
+        assertEquals(objects.toTable().getValue("Label", 0), signal.toTable().getValue("Label", 0), 0);
+        File csv = temp.newFile("objects.csv");
+        signal.toCsv(csv);
+        List<String> lines = Files.readAllLines(csv.toPath());
+        assertEquals(10, lines.size());
+        assertTrue(lines.get(0).contains("Label"));
+        assertTrue(lines.get(0).contains("Mean"));
+        assertEquals(9, Flash.countObjects(channels[0], 100, 1, 1000, true, null).count);
+        Flash.ObjectResult empty = Flash.countObjects(channels[0], 600);
+        assertEquals(0, empty.count);
+        empty.toCsv(csv);
+        assertEquals("Label", Files.readAllLines(csv.toPath()).get(0));
+    }
+
+    @Test(expected = IllegalArgumentException.class) public void requireSingleChannel() {
+        Flash.countObjects(new ij.io.Opener().openImage("demo/data/Simulated-A01_LH_Demo.tif"), 100);
+    }
+
+    @Test(expected = IllegalArgumentException.class) public void requireSizeRange() {
+        Flash.countObjects(new ImagePlus("bad", new ByteProcessor(2, 2)), 10, 3, 2, false, null);
+    }
+
+    @Test public void excludesSideButKeepsFirstSlice() {
+        ImageStack stack = new ImageStack(7, 7);
+        for (int z = 0; z < 5; z++) stack.addSlice(new ByteProcessor(7, 7));
+        stack.getProcessor(1).set(3, 3, 200);
+        stack.getProcessor(3).set(0, 3, 200);
+        ImagePlus image = new ImagePlus("edges", stack);
+        Flash.ObjectResult result = Flash.countObjects(image, 100, 1, 10, true, null);
+        assertEquals(1, result.count);
+        assertTrue(result.labels.getStack().getProcessor(1).getf(3, 3) > 0);
+        assertEquals(0, result.labels.getStack().getProcessor(3).getf(0, 3), 0);
+    }
+
     @Test public void matchesEveryDemoPlane() throws Exception {
         File data = new File("demo/data");
         Map<String, Double> expected = new HashMap<>();

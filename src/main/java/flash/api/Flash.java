@@ -1,6 +1,7 @@
 package flash.api;
 
 import flash.pipeline.image.ThreadSafeMeasure;
+import flash.pipeline.objects.ObjectsCounter3DWrapper;
 import flash.pipeline.io.CsvSupport;
 import ij.ImagePlus;
 import ij.io.Opener;
@@ -18,6 +19,90 @@ import java.util.Locale;
 /** Numerical whole-image measurements. No active window, plots or project settings required. */
 public final class Flash {
     private Flash() {}
+
+    /** Copy one channel and frame, preserving Z calibration and the original selection. */
+    public static ImagePlus selectStack(ImagePlus image, int channel, int frame) {
+        if (channel < 1 || channel > image.getNChannels() || frame < 1 || frame > image.getNFrames()
+                || image.getBitDepth() == 24) {
+            throw new IllegalArgumentException("Choose a valid one-based grayscale channel and frame");
+        }
+        ij.ImageStack stack = new ij.ImageStack(image.getWidth(), image.getHeight());
+        ij.ImageStack source = image.getStack();
+        for (int z = 1; z <= image.getNSlices(); z++) {
+            int index = image.getStackIndex(channel, z, frame);
+            stack.addSlice(source.getSliceLabel(index), source.getProcessor(index).duplicate());
+        }
+        ImagePlus selected = new ImagePlus(image.getTitle() + "-C" + channel + "-T" + frame, stack);
+        selected.setCalibration(image.getCalibration().copy());
+        return selected;
+    }
+
+    /** Count connected foreground in one grayscale stack. Size limits are in voxels. */
+    public static ObjectResult countObjects(ImagePlus stack, int threshold) {
+        return countObjects(stack, threshold, 1, Integer.MAX_VALUE, false, null);
+    }
+
+    /** Measure another aligned grayscale stack by passing it as redirect. */
+    public static ObjectResult countObjects(ImagePlus stack, int threshold, int minVoxels,
+                                            int maxVoxels, boolean excludeXYEdges, ImagePlus redirect) {
+        requireStack(stack);
+        if (redirect != null) requireStack(redirect);
+        if (minVoxels < 1 || maxVoxels < minVoxels) {
+            throw new IllegalArgumentException("Expected 1 <= minVoxels <= maxVoxels");
+        }
+        return new ObjectResult(new ObjectsCounter3DWrapper().runNative(stack, threshold,
+                minVoxels, maxVoxels, excludeXYEdges, redirect, true, false));
+    }
+
+    /** Measure pre-labelled objects without repeating segmentation. */
+    public static ObjectResult measureObjects(ImagePlus labels, ImagePlus redirect) {
+        requireStack(labels);
+        if (redirect != null) requireStack(redirect);
+        return new ObjectResult(new ObjectsCounter3DWrapper().fromLabelImage(labels, redirect, true, false));
+    }
+
+    private static void requireStack(ImagePlus image) {
+        if (image == null || image.getBitDepth() == 24 || image.getNChannels() != 1
+                || image.getNFrames() != 1 || image.getStackSize() == 0) {
+            throw new IllegalArgumentException("Select one grayscale channel and one time point");
+        }
+    }
+
+    /** One row per object. Label IDs link the original measurements to the map. */
+    public static final class ObjectResult {
+        public final int count;
+        public final ImagePlus labels;
+        private final ResultsTable table;
+
+        private ObjectResult(ObjectsCounter3DWrapper.Result result) {
+            table = result.getStatistics();
+            count = table.size();
+            labels = result.getObjectsMap();
+        }
+
+        public ResultsTable toTable() {
+            return (ResultsTable) table.clone();
+        }
+
+        /** Export the numeric object measurements without changing ImageJ display preferences. */
+        public void toCsv(File output) throws IOException {
+            CsvSupport.writeAtomically(output, writer -> {
+                String[] headings = table.getHeadings();
+                if (count == 0) {
+                    writer.println("Label");
+                    return;
+                }
+                writer.println(CsvSupport.joinRow(Arrays.asList(headings)));
+                for (int i = 0; i < count; i++) {
+                    List<String> values = new ArrayList<>();
+                    for (String heading : headings) {
+                        values.add(Double.toString(table.getValue(heading, i)));
+                    }
+                    writer.println(CsvSupport.joinRow(values));
+                }
+            });
+        }
+    }
 
     /** Measure all grayscale planes, ignoring any active selection. Coordinates start at one. */
     public static IntensityResult measureIntensity(ImagePlus image) {
