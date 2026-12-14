@@ -36,7 +36,9 @@ Potential_Names.md
 /.graphify_*.json
 
 # Local planning, generated concepts, and private development notes
-/docs/
+/docs/*
+!/docs/FIJI.md
+!/docs/Intensity-API.md
 /Legacy/
 /SVG Concepts/
 /Named Filters/

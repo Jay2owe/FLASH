@@ -197,7 +197,8 @@ public final class ThreadSafeMeasure {
         return new IntegratedAreaResult(finiteOrNaN(intDen), finiteOrNaN(stats.areaFraction));
     }
 
-    private static double measureIntegratedDensity(ImagePlus imp, int slice, Roi roi) {
+    /** Integrated density for a one-based linear stack plane. A null ROI measures the whole plane. */
+    public static double measureIntegratedDensity(ImagePlus imp, int slice, Roi roi) {
         ImageProcessor ip = imp.getStack().getProcessor(slice).duplicate();
         if (roi != null) ip.setRoi(roi);
         int measurements = ij.measure.Measurements.INTEGRATED_DENSITY;

@@ -1,5 +1,7 @@
 # FLASH
 
+[**Run FLASH in Fiji**](docs/FIJI.md) | [Find your measurements](docs/FIJI.md#read-and-save-results) | [Run a macro](docs/FIJI.md#automation) | [Java and Groovy preview](docs/Intensity-API.md)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21633367.svg)](https://doi.org/10.5281/zenodo.21633367)
 
 **FLASH** is an ImageJ/Fiji plugin for fluorescence microscopy analysis.
