@@ -95,7 +95,7 @@ paper rerun; the guide states the current limits.
 [Download the latest FLASH release](https://github.com/Jay2owe/FLASH/releases/latest).
 For a fixed snapshot, download the source archive for the version you used.
 Record the FLASH version and analysis settings used with your results.
-The archive for version 5.3.0 is [Zenodo record 24349244](https://doi.org/10.5281/zenodo.24349244).
+[Zenodo archives FLASH 5.4.0](https://doi.org/10.5281/zenodo.25211478).
 
 ## Usage
 
@@ -261,7 +261,7 @@ src/test/java/flash/pipeline/
 If you use FLASH in published work, please cite it. The **concept DOI** below
 always resolves to the latest release:
 
-> Malcolm, J. (2026). *FLASH: Fluorescence Automated Spatial Histology* (Version 5.4.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.21633367
+> Malcolm, J. (2026). *FLASH: Fluorescence Automated Spatial Histology* (Version 5.4.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25211478
 
 ```bibtex
 @software{malcolm_flash_2026,
@@ -270,14 +270,12 @@ always resolves to the latest release:
   version   = {5.4.0},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.21633367},
-  url       = {https://doi.org/10.5281/zenodo.21633367}
+  doi       = {10.5281/zenodo.25211478},
+  url       = {https://doi.org/10.5281/zenodo.25211478}
 }
 ```
 
-Where exact reproducibility matters, cite the DOI of the specific version you
-ran instead — v5.3.0 is [`10.5281/zenodo.24349244`](https://doi.org/10.5281/zenodo.24349244)
-and v5.0.0 is [`10.5281/zenodo.21633368`](https://doi.org/10.5281/zenodo.21633368).
+For earlier versions, cite the release you used. [FLASH 5.3.0](https://doi.org/10.5281/zenodo.24349244), [FLASH 5.1.1](https://doi.org/10.5281/zenodo.24343622) and [FLASH 5.0.0](https://doi.org/10.5281/zenodo.21633368) have separate archives.
 
 GitHub's **Cite this repository** button (top right, generated from
 [`CITATION.cff`](CITATION.cff)) produces both APA and BibTeX automatically.
