@@ -64,6 +64,29 @@ public class FlashTest {
         assertEquals(0, result.labels.getStack().getProcessor(3).getf(0, 3), 0);
     }
 
+    @Test public void eachStageMapsToOneMacroFlag() throws Exception {
+        File project = temp.newFolder("study with spaces");
+        for (Flash.Step step : Flash.Step.values()) {
+            flash.pipeline.cli.CLIConfig config = Flash.projectConfig(project, "", step);
+            assertEquals("Skip Existing", config.getOverwriteBehavior());
+            assertFalse(config.isAutoAggregate());
+            assertTrue(config.isHeadless());
+            assertTrue(config.getSelectedAnalyses()[step.ordinal()]);
+        }
+    }
+
+    @Test(expected = IllegalArgumentException.class) public void rejectsImplicitStages() throws Exception {
+        Flash.runPipeline(temp.getRoot(), "run_excel", Flash.Step.INTENSITY);
+    }
+
+    @Test(expected = IllegalArgumentException.class) public void rejectsMissingStages() throws Exception {
+        Flash.runPipeline(temp.getRoot());
+    }
+
+    @Test(expected = IllegalArgumentException.class) public void rejectsProjectOverride() throws Exception {
+        Flash.runPipeline(temp.getRoot(), "dir=[another]", Flash.Step.INTENSITY);
+    }
+
     @Test public void matchesEveryDemoPlane() throws Exception {
         File data = new File("demo/data");
         Map<String, Double> expected = new HashMap<>();

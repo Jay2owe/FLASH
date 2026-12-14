@@ -1,6 +1,9 @@
 package flash.api;
 
 import flash.pipeline.image.ThreadSafeMeasure;
+import flash.pipeline.FLASH_Pipeline;
+import flash.pipeline.cli.CLIConfig;
+import flash.pipeline.cli.CLIArgumentParser;
 import flash.pipeline.objects.ObjectsCounter3DWrapper;
 import flash.pipeline.io.CsvSupport;
 import ij.ImagePlus;
@@ -19,6 +22,86 @@ import java.util.Locale;
 /** Numerical whole-image measurements. No active window, plots or project settings required. */
 public final class Flash {
     private Flash() {}
+
+    /** Project stages in FLASH execution order. */
+    public enum Step {
+        CONFIGURE("run_bin"), REGIONS("run_roi"), DECONVOLVE("run_deconv"),
+        PRESENTATION("run_split"), OBJECTS("run_3d"), SPATIAL("run_spatial"),
+        LINE_DISTANCE("run_distance"), INTENSITY("run_intensity"),
+        AGGREGATE("run_aggregate"), STATISTICS("run_statistics"), EXCEL("run_excel"),
+        SPECTRAL("run_spectral_decontamination"), FIGURE("run_repfig");
+
+        public final String flag;
+        Step(String flag) { this.flag = flag; }
+    }
+
+    /** Run explicit project stages in FLASH order. Skip existing outputs and disable implicit aggregation. */
+    public static PipelineResult runPipeline(File project, Step... steps) {
+        return runPipeline(project, "", steps);
+    }
+
+    /** Extra settings use the same syntax as the FLASH macro. */
+    public static synchronized PipelineResult runPipeline(File project, String settings, Step... steps) {
+        CLIConfig config = projectConfig(project, settings, steps);
+        List<String> failed = new FLASH_Pipeline().runConfiguredProject(config);
+        return new PipelineResult(project.getAbsoluteFile(), failed);
+    }
+
+    static CLIConfig projectConfig(File project, String settings, Step... steps) {
+        if (project == null || !project.isDirectory() || project.getAbsolutePath().contains("]")) {
+            throw new IllegalArgumentException("Choose an existing project directory without ] in its path");
+        }
+        if (steps == null || steps.length == 0 || settings == null) {
+            throw new IllegalArgumentException("Specify project settings and at least one stage");
+        }
+        if (CLIArgumentParser.hasCliOptions(settings)) {
+            throw new IllegalArgumentException("Pass the project path separately");
+        }
+        StringBuilder options = new StringBuilder("dir=[").append(project.getAbsolutePath()).append("] ");
+        java.util.EnumSet<Step> requested = java.util.EnumSet.noneOf(Step.class);
+        for (Step step : steps) {
+            if (step == null) throw new IllegalArgumentException("Missing project stage");
+            if (requested.add(step)) options.append(step.flag).append(' ');
+        }
+        options.append("no_aggregate headless=true ").append(settings);
+        if (!settings.matches("(?is).*(?:^|\\s)overwrite\\s*=.*")) options.append(" overwrite=skip");
+        CLIConfig config = CLIArgumentParser.parse(options.toString());
+        if (config == null || !config.isHeadless() || config.isAutoAggregate()
+                || !sameDirectory(project, new File(config.getDirectory()))) {
+            throw new IllegalArgumentException("Invalid project options. Check the ImageJ log.");
+        }
+        for (Step step : Step.values()) {
+            if (config.getSelectedAnalyses()[step.ordinal()] != requested.contains(step)) {
+                throw new IllegalArgumentException("Select stages through Step arguments only");
+            }
+        }
+        return config;
+    }
+
+    private static boolean sameDirectory(File requested, File parsed) {
+        try {
+            return java.nio.file.Files.isSameFile(requested.toPath(), parsed.toPath());
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /** Locations are conventional paths. Only the selected stages create files. */
+    public static final class PipelineResult {
+        public final File project, results, tables, images, records;
+        public final List<String> failedStages;
+        public final boolean success;
+
+        private PipelineResult(File project, List<String> failed) {
+            this.project = project;
+            results = new File(project, "FLASH/Results");
+            tables = new File(results, "Tables");
+            images = new File(results, "Analysis Images");
+            records = new File(results, "Run Records");
+            failedStages = Collections.unmodifiableList(new ArrayList<>(failed));
+            success = failedStages.isEmpty();
+        }
+    }
 
     /** Copy one channel and frame, preserving Z calibration and the original selection. */
     public static ImagePlus selectStack(ImagePlus image, int channel, int frame) {

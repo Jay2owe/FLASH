@@ -525,13 +525,18 @@ public class FLASH_Pipeline implements PlugIn {
      * Skips all dialogs and runs analyses based on parsed macro options.
      */
     private void runCli(String macroOptions) {
-        cliInvocation = true;
-        configureFeatureDependencyGate();
         CLIConfig cfg = CLIArgumentParser.parse(macroOptions);
         if (cfg == null) {
             IJ.log("[CLI] " + CLIArgumentParser.usage());
             return;
         }
+        runConfiguredProject(cfg);
+    }
+
+    /** Execute the same stages as the macro entry point and return reported failures. */
+    public List<String> runConfiguredProject(CLIConfig cfg) {
+        cliInvocation = true;
+        configureFeatureDependencyGate();
         cliConfig = cfg;
 
         directory = cfg.getDirectory();
@@ -551,7 +556,7 @@ public class FLASH_Pipeline implements PlugIn {
         File runDir = new File(directory);
         if (!runDir.isDirectory()) {
             IJ.log("[CLI FATAL] Directory does not exist or is not a directory: " + directory);
-            return;
+            return java.util.Collections.singletonList("Project directory unavailable");
         }
 
         boolean[] selections = cfg.getSelectedAnalyses();
@@ -564,10 +569,10 @@ public class FLASH_Pipeline implements PlugIn {
         if (!anySelected) {
             IJ.log("[CLI] No analyses selected. Use run_deconv, run_3d, run_intensity, run_repfig, etc. or analyses=2,4,7,12");
             IJ.log("[CLI] " + CLIArgumentParser.usage());
-            return;
+            return java.util.Collections.singletonList("No analysis selected");
         }
         if (!confirmInputSourceAndWarn(false)) {
-            return;
+            return java.util.Collections.singletonList("Input source declined");
         }
 
         IJ.log("===== FLASH - The Pipeline for Fluorescence Automated Spatial Histology (CLI Mode) =====");
@@ -676,6 +681,7 @@ public class FLASH_Pipeline implements PlugIn {
         writeCliStatus(runDir, failedAnalyses.isEmpty(), failedAnalyses, null);
         releaseImageCache();
         IJ.log("[CLI] Pipeline finished. Open FLASH/Results/START_HERE.html to review outputs.");
+        return failedAnalyses;
     }
 
     /**

@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.4.0] - 2026-12-14
+
+- Run selected FLASH project stages from Java or Groovy and inspect reported failures and output folders.
+- Measure entire image planes and labelled objects without display windows. Export ImageJ tables and CSV files.
+- Follow separate Fiji and scripting guides with worked examples from the simulated stacks.
+
 ## [5.3.1] - 2026-11-19
 
 ### Fixed

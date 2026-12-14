@@ -1,6 +1,6 @@
 # FLASH
 
-[**Run FLASH in Fiji**](docs/FIJI.md) | [Find your measurements](docs/FIJI.md#read-and-save-results) | [Run a macro](docs/FIJI.md#automation) | [Intensity API](docs/Intensity-API.md) | [3D object API](docs/Objects-API.md) (preview)
+[**Run FLASH in Fiji**](docs/FIJI.md) | [Illustrated workflows](docs/Workflows.md) | [Find your measurements](docs/FIJI.md#read-and-save-results) | [Run a macro](docs/FIJI.md#automation) | [Project pipeline](docs/Pipeline.md) | [Intensity API](docs/Intensity-API.md) | [3D object API](docs/Objects-API.md) (preview)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21633367.svg)](https://doi.org/10.5281/zenodo.21633367)
 
@@ -92,11 +92,10 @@ paper rerun; the guide states the current limits.
 
 ## Reproducible source snapshot
 
-The current tagged release is [FLASH 5.3.0](https://github.com/Jay2owe/FLASH/releases/tag/v5.3.0).
-For a fixed source snapshot, download that release's source archive or check out
-`v5.3.0`; the default branch and ImageJ update site can change over time.
+[Download the latest FLASH release](https://github.com/Jay2owe/FLASH/releases/latest).
+For a fixed snapshot, download the source archive for the version you used.
 Record the FLASH version and analysis settings used with your results.
-The version-specific archive is [Zenodo record 24349244](https://doi.org/10.5281/zenodo.24349244).
+The archive for version 5.3.0 is [Zenodo record 24349244](https://doi.org/10.5281/zenodo.24349244).
 
 ## Usage
 
@@ -262,13 +261,13 @@ src/test/java/flash/pipeline/
 If you use FLASH in published work, please cite it. The **concept DOI** below
 always resolves to the latest release:
 
-> Malcolm, J. (2026). *FLASH: Fluorescence Automated Spatial Histology* (Version 5.3.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.21633367
+> Malcolm, J. (2026). *FLASH: Fluorescence Automated Spatial Histology* (Version 5.4.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.21633367
 
 ```bibtex
 @software{malcolm_flash_2026,
   author    = {Malcolm, Jamie},
   title     = {{FLASH}: {F}luorescence {A}utomated {S}patial {H}istology},
-  version   = {5.3.0},
+  version   = {5.4.0},
   year      = {2026},
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.21633367},

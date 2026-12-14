@@ -2,7 +2,7 @@
 
 Measure fluorescence across images, count objects in three dimensions or compare their locations. Start with the twelve practice images to see how a measurement gets from a channel in Fiji to a row in a spreadsheet.
 
-[Run in Fiji](#run-in-fiji) · [Read and save results](#read-and-save-results) · [Worked example](#worked-example) · [Automation](#automation) · [Command reference](#command-reference)
+[Run in Fiji](#run-in-fiji) | [Illustrated workflows](Workflows.md) · [Read and save results](#read-and-save-results) · [Worked example](#worked-example) · [Automation](#automation) · [Command reference](#command-reference)
 
 ## Install
 
@@ -24,12 +24,16 @@ Each file represents one subject, with five depth slices and two channels. Chann
 4. With no saved regions, choose **Analyse Full Images**. Use **ROI mean - all channels**. A region of interest (ROI) here covers the entire plane. Complete the intensity run.
 5. Open the output folder and find the Signal table below. Check the unfiltered column first. The practice macro also fixes the filter steps so the filtered and unfiltered measurements agree.
 
+![Intensity measurement modes](../src/main/resources/help/analysis/intensity/modes.jpg)
+
 ### Count objects in Fiji
 
 1. Open the same practice project. Clear the selection and choose **Quick cell count**. Confirm **3D Object Analysis** is selected.
 2. Choose the DAPI channel for detection. For a simple threshold comparison, use the native counter with raw pixels, threshold 100, a minimum of one voxel and no restrictive upper size limit. Keep edge objects.
 3. Preview the middle slice of A01. Look for three rows of three separate objects. Save the label image and object measurements with the run.
 4. To measure the other marker, redirect intensity measurement to Signal. Match the label value in the image with the label in the object table. The five slices describe the same nine objects.
+
+![Segmentation and counting controls](../src/main/resources/help/analysis/three-d-object/segment-count.jpg)
 
 ## Settings
 
@@ -78,6 +82,8 @@ Open `Signal.csv`, filter **Animal Name** to **Simulated-A01** and **z** to **1*
 The Signal plane has 64 × 64 pixels. Divide 94,937 by 4,096 to get a mean of about 23.18 intensity units. On these images each pixel covers one square micrometre, so the pixel sum equals integrated intensity numerically. On your own images divide by the calibrated area. Slice spacing does not enter a single-plane area calculation.
 
 ## Automation
+
+- [Run a project pipeline](Pipeline.md) with explicit steps for preparation, analysis and export.
 
 - [Count objects and measure another channel](Objects-API.md) using the Java preview. The example shows how to extract one object and save the full table.
 
