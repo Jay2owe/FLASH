@@ -94,6 +94,8 @@ Match Label values to the label image. [The A01 example](Objects-API.md#worked-e
 
 ![3D Object Analysis help, segment count](../src/main/resources/help/analysis/three-d-object/segment-count.jpg)
 
+*The illustration counts five objects inside a selected region. The A01 practice run counts all nine objects in the stack.*
+
 ![3D Object Analysis help, colocalisation](../src/main/resources/help/analysis/three-d-object/colocalisation.jpg)
 
 ![3D Object Analysis help, morphometry](../src/main/resources/help/analysis/three-d-object/morphometry.jpg)

@@ -35,6 +35,8 @@ Each file represents one subject, with five depth slices and two channels. Chann
 
 ![Segmentation and counting controls](../src/main/resources/help/analysis/three-d-object/segment-count.jpg)
 
+*The illustration counts five objects inside a selected region. The A01 practice run counts all nine objects in the stack.*
+
 ## Settings
 
 | Question | Choose | What changes |
@@ -85,7 +87,7 @@ The Signal plane has 64 × 64 pixels. Divide 94,937 by 4,096 to get a mean of ab
 
 - [Run a project pipeline](Pipeline.md) with explicit steps for preparation, analysis and export.
 
-- [Count objects and measure another channel](Objects-API.md) using the Java preview. The example shows how to extract one object and save the full table.
+- [Count objects and measure another channel](Objects-API.md) using FLASH 5.4.0 or later. The example shows how to extract one object and save the full table.
 
 - [Run the supplied Fiji macro](../demo/README.md#run-in-fiji) to create a complete demo project with copied inputs and two channel tables. Select an empty destination. The [macro source](../demo/run_demo.ijm) sets every option used in the example.
 - [Measure TIFFs from Java or the Fiji Script Editor](Intensity-API.md) to get numerical rows directly without a project or figures. Check the version note first.

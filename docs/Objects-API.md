@@ -1,6 +1,6 @@
 # Count 3D objects and measure a second channel
 
-**Preview build** · Requires a FLASH build with `flash.api.Flash` and the native mcib3d counter. For the installed plugin, see [Run in Fiji](FIJI.md#count-objects-in-fiji).
+**FLASH 5.4.0 or later** · Requires a FLASH build with `flash.api.Flash` and the native mcib3d counter. For the installed plugin, see [Run in Fiji](FIJI.md#count-objects-in-fiji).
 
 Detect nuclei in one channel, then measure the signal inside those same objects in a second channel. You can reuse the label image without segmenting again.
 

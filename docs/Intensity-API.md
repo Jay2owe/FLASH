@@ -1,6 +1,6 @@
 # Measure intensity without a project
 
-**Preview build only.** These calls require the FLASH build containing `flash.api.Flash`. The Fiji update-site version 5.3.0 supports the [project macro](FIJI.md#automation).
+**Requires FLASH 5.4.0 or later.** The Fiji update-site version 5.3.0 supports the [project macro](FIJI.md#automation).
 
 Use this for unfiltered measurements across entire grayscale planes. For region selections, masks, preprocessing, named channels and condition summaries, use the [Fiji project workflow](FIJI.md#run-in-fiji).
 

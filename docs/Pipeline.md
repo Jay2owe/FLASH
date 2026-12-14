@@ -1,6 +1,6 @@
 # Run a FLASH project from code
 
-Use `Flash.runPipeline` to automate the same stages that FLASH runs from a macro. Use [whole-image intensity](Intensity-API.md) or [3D object measurements](Objects-API.md) if you want values directly in memory. [Fiji instructions](FIJI.md) cover setup without scripting.
+In FLASH 5.4.0 or later, use `Flash.runPipeline` to automate the same stages that FLASH runs from a macro. Use [whole-image intensity](Intensity-API.md) or [3D object measurements](Objects-API.md) if you want values directly in memory. [Fiji instructions](FIJI.md) cover setup without scripting.
 
 ## Quick example
 

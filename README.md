@@ -1,6 +1,6 @@
 # FLASH
 
-[**Run FLASH in Fiji**](docs/FIJI.md) | [Illustrated workflows](docs/Workflows.md) | [Find your measurements](docs/FIJI.md#read-and-save-results) | [Run a macro](docs/FIJI.md#automation) | [Project pipeline](docs/Pipeline.md) | [Intensity API](docs/Intensity-API.md) | [3D object API](docs/Objects-API.md) (preview)
+[**Run FLASH in Fiji**](docs/FIJI.md) | [Illustrated workflows](docs/Workflows.md) | [Find your measurements](docs/FIJI.md#read-and-save-results) | [Run a macro](docs/FIJI.md#automation) | [Project pipeline](docs/Pipeline.md) | [Intensity API](docs/Intensity-API.md) | [3D object API](docs/Objects-API.md) (5.4.0+)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21633367.svg)](https://doi.org/10.5281/zenodo.21633367)
 
