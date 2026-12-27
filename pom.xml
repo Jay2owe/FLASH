@@ -92,6 +92,8 @@
 	</ciManagement>
 
 	<properties>
+		<!-- Test classes run in four separate processes; -DforkCount=1 runs them one at a time. -->
+		<forkCount>4</forkCount>
 		<main-class>flash.pipeline.DebugLauncher</main-class>
 		<jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
 		<license.licenseName>cc0</license.licenseName>
