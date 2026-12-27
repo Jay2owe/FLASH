@@ -3,11 +3,15 @@ package flash.pipeline.export;
 import flash.pipeline.io.ConditionManifestIO;
 import flash.pipeline.io.CsvSupport;
 import flash.pipeline.io.FlashProjectLayout;
+import org.apache.poi.util.DefaultTempFileCreationStrategy;
+import org.apache.poi.util.TempFile;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -40,6 +44,21 @@ public class ExcelSummaryExportAnalysisTest {
 
     @Rule
     public TemporaryFolder temp = new TemporaryFolder();
+
+    private File poiTemp;
+
+    /** Workbook temporary files are counted, so they go to a folder no other test process writes to. */
+    @Before
+    public void usePrivatePoiFolder() throws IOException {
+        poiTemp = temp.newFolder("poi-temp");
+        TempFile.setTempFileCreationStrategy(
+                new DefaultTempFileCreationStrategy(new File(poiTemp, "poifiles")));
+    }
+
+    @After
+    public void restorePoiFolder() {
+        TempFile.setTempFileCreationStrategy(new DefaultTempFileCreationStrategy());
+    }
 
     @Test
     public void malformedMasterTailCannotReplaceCompleteWorkbookWithPartialData() throws Exception {
@@ -630,8 +649,8 @@ public class ExcelSummaryExportAnalysisTest {
         }
     }
 
-    private static Set<String> sxssfTempFiles() throws IOException {
-        return sxssfTempFiles(Paths.get(System.getProperty("java.io.tmpdir")));
+    private Set<String> sxssfTempFiles() throws IOException {
+        return sxssfTempFiles(poiTemp.toPath());
     }
 
     private static Set<String> sxssfTempFiles(Path root) throws IOException {
