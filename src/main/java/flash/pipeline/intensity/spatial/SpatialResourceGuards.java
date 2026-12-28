@@ -73,14 +73,21 @@ final class SpatialResourceGuards {
         Runtime runtime = Runtime.getRuntime();
         long max = runtime.maxMemory();
         if (max == Long.MAX_VALUE) return;
-        long used = runtime.totalMemory() - runtime.freeMemory();
-        long available = max - used;
         long reserve = Math.max(64L * 1024L * 1024L, max / 4L);
-        if (estimatedBytes > Math.max(0L, available - reserve)) {
+        if (estimatedBytes <= roomAbove(reserve, runtime)) return;
+        // Memory Java has not cleaned up yet still counts as used. Clean up and look again, or an
+        // image is skipped, and its measurements are missing, by chance.
+        System.gc();
+        if (estimatedBytes > roomAbove(reserve, runtime)) {
             throw new IllegalArgumentException(label + " skipped because estimated allocation "
                     + formatBytes(estimatedBytes) + " would leave less than "
                     + formatBytes(reserve) + " heap reserve.");
         }
+    }
+
+    private static long roomAbove(long reserve, Runtime runtime) {
+        long used = runtime.totalMemory() - runtime.freeMemory();
+        return Math.max(0L, runtime.maxMemory() - used - reserve);
     }
 
     private static int intProperty(String name, int fallback) {
