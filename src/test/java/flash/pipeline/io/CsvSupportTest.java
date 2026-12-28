@@ -167,11 +167,26 @@ public class CsvSupportTest {
 
         String expected = "'=cmd,'+cmd,'-cmd,'@cmd,'\tcmd,\"'\rcmd\",\"'\ncmd\","
                 + "'  =after-space,'\u0000+after-control,'\u00a0-after-nbsp,"
-                + "'\u200b@after-format-control,'-12.5,safe,"
+                + "'\u200b@after-format-control,-12.5,safe,"
                 + "\"comma,\u96ea\",\"quote \"\"\u03a9\"\"\"";
         assertEquals(expected, joined);
         assertArrayEquals(expected.getBytes(CsvSupport.CHARSET),
                 joined.getBytes(CsvSupport.CHARSET));
+    }
+
+    @Test
+    public void signedNumbersStayNumbersWhenWrittenAndReadBack() throws Exception {
+        for (String number : new String[]{"-300.07", "+4", "-.5", "-2.", "-1.5E-3", "-0"}) {
+            assertEquals(number, CsvSupport.escapeField(number));
+            assertEquals(number, CsvSupport.parseRecord(number)[0]);
+            // Written by releases up to 5.4.0.
+            assertEquals(number, CsvSupport.parseRecord("'" + number)[0]);
+        }
+        for (String active : new String[]{"-1+2", "-A1", "-1 ", "--1", "-", "+cmd|' /C calc'!A0"}) {
+            assertEquals("'" + active, CsvSupport.spreadsheetSafeFieldValue(active));
+            assertEquals("'" + active, CsvSupport.parseRecord("\"'" + active + "\"")[0]);
+        }
+        assertEquals("'5", CsvSupport.parseRecord("'5")[0]);
     }
 
     @Test
