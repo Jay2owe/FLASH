@@ -6,6 +6,7 @@ import flash.pipeline.io.CalibrationIO;
 import flash.pipeline.io.CsvSupport;
 import flash.pipeline.io.CsvTableIO;
 import flash.pipeline.io.FlashProjectLayout;
+import ij.measure.ResultsTable;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -105,6 +106,42 @@ public class MasterAggregationAnalysisTest {
         assertEquals("1", row.get("CK1D_Count"));
         assertEquals("10", row.get("CK1D_VolumeTotal"));
         assertEquals("5", row.get("CK1D_SurfaceTotal"));
+    }
+
+    @Test
+    public void execute_averagesNegativeValuesFromNewAndOlderTables() throws Exception {
+        for (boolean older : new boolean[]{false, true}) {
+            File root = temp.newFolder("master-agg-negative-" + older);
+            File objects = FlashProjectLayout.forDirectory(root.getAbsolutePath()).tablesObjectsWriteDir();
+            assertTrue(objects.mkdirs());
+            ResultsTable table = new ResultsTable();
+            for (double score : new double[]{-0.6, 0.2}) {
+                table.incrementCounter();
+                table.addValue("Region", "SCN");
+                table.addValue("Hemisphere", "LH");
+                table.addValue("ROI", "SCN1");
+                table.addValue("Animal Name", "Mouse1");
+                table.addValue("Volume (micron^3)", 10);
+                table.addValue("CustomScore", String.valueOf(score));
+            }
+            File csv = new File(objects, "A.csv");
+            CsvTableIO.writeResultsTableCsv(csv, table, Arrays.asList("Region", "Hemisphere", "ROI",
+                    "Animal Name", "Volume (micron^3)", "CustomScore"));
+            String text = new String(Files.readAllBytes(csv.toPath()), StandardCharsets.UTF_8);
+            assertTrue(text, text.contains(",-0.6"));
+            if (older) {
+                Files.write(csv.toPath(), text.replace(",-0.6", ",'-0.6").getBytes(StandardCharsets.UTF_8));
+            }
+
+            MasterAggregationAnalysis analysis = new MasterAggregationAnalysis();
+            analysis.setSuppressDialogs(true);
+            analysis.execute(root.getAbsolutePath());
+
+            List<String> lines = Files.readAllLines(
+                    aggregationFile(root, "3D Objects.csv").toPath(), StandardCharsets.UTF_8);
+            Map<String, String> row = csvRow(lines.get(0), lines.get(1));
+            assertEquals(-0.2, Double.parseDouble(row.get("A_CustomScoreMean")), 1e-9);
+        }
     }
 
     @Test

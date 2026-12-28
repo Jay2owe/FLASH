@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Shared CSV parsing and writing support for pipeline-generated files.
@@ -28,6 +29,9 @@ public final class CsvSupport {
     public static final long DEFAULT_MAX_CSV_RECORDS = 50_000_000L;
     public static final int DEFAULT_MAX_RECORD_CHARACTERS = 16 * 1024 * 1024;
     public static final int DEFAULT_MAX_FIELDS_PER_RECORD = 100_000;
+
+    private static final Pattern SIGNED_NUMBER =
+            Pattern.compile("[+-](?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?");
 
     private static final ReadLimits DEFAULT_READ_LIMITS = new ReadLimits(
             DEFAULT_MAX_CSV_BYTES,
@@ -276,7 +280,7 @@ public final class CsvSupport {
             throw new IOException("CSV record exceeds the "
                     + DEFAULT_MAX_FIELDS_PER_RECORD + " field limit");
         }
-        fields.add(field.toString());
+        fields.add(withoutNumberApostrophe(field.toString()));
     }
 
     /**
@@ -334,11 +338,12 @@ public final class CsvSupport {
      * The active characters are {@code =}, {@code +}, {@code -}, {@code @}, tab,
      * carriage return, and line feed. Leading Unicode whitespace and control/format
      * characters are skipped when looking for an active formula character because
-     * spreadsheet importers may discard them.
+     * spreadsheet importers may discard them. A plain signed number is not a
+     * formula and stays a number.
      */
     public static String spreadsheetSafeFieldValue(String value) {
         String text = value == null ? "" : value;
-        if (text.isEmpty()) return text;
+        if (text.isEmpty() || isPlainSignedNumber(text)) return text;
 
         for (int offset = 0; offset < text.length();) {
             int current = text.codePointAt(offset);
@@ -352,6 +357,20 @@ public final class CsvSupport {
             offset += Character.charCount(current);
         }
         return text;
+    }
+
+    /** True for a whole cell such as {@code -300.07} or {@code +1.5E-3}, and nothing else. */
+    public static boolean isPlainSignedNumber(String text) {
+        return text != null && SIGNED_NUMBER.matcher(text).matches();
+    }
+
+    /**
+     * Undo the apostrophe that releases up to 5.4.0 wrote before negative numbers.
+     * Left in place it makes the cell unreadable as a number.
+     */
+    static String withoutNumberApostrophe(String text) {
+        return text.length() > 2 && text.charAt(0) == '\''
+                && isPlainSignedNumber(text.substring(1)) ? text.substring(1) : text;
     }
 
     private static boolean isLeadingSpreadsheetWhitespaceOrControl(int value) {

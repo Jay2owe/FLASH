@@ -2894,6 +2894,7 @@ public class MasterAggregationAnalysis implements Analysis, RunRecordAware {
         if (value == null || value.isEmpty()) return value == null ? "" : value;
         char first = value.charAt(0);
         if (first == '=' || first == '+' || first == '-' || first == '@') {
+            if (CsvSupport.isPlainSignedNumber(value)) return value;
             return "'" + value;
         }
         return value;
