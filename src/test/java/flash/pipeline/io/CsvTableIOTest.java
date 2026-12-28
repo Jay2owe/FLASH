@@ -88,6 +88,47 @@ public class CsvTableIOTest {
     }
 
     @Test
+    public void writeResultsTableCsv_roundsEveryValueWhenImagesAreSavedAtOnce() throws Exception {
+        final int threads = 8;
+        java.util.concurrent.ExecutorService pool =
+                java.util.concurrent.Executors.newFixedThreadPool(threads);
+        try {
+            for (int round = 0; round < 200; round++) {
+                // Return ImageJ to the state it has before its first table is formatted.
+                for (String name : new String[]{"df", "sf", "dfs"}) {
+                    java.lang.reflect.Field field = ResultsTable.class.getDeclaredField(name);
+                    field.setAccessible(true);
+                    field.set(null, null);
+                }
+                final java.util.concurrent.CyclicBarrier start =
+                        new java.util.concurrent.CyclicBarrier(threads);
+                List<java.util.concurrent.Future<String>> texts =
+                        new ArrayList<java.util.concurrent.Future<String>>();
+                for (int t = 0; t < threads; t++) {
+                    final File csv = new File(temp.getRoot(), "image" + t + ".csv");
+                    texts.add(pool.submit(new java.util.concurrent.Callable<String>() {
+                        @Override
+                        public String call() throws Exception {
+                            ResultsTable table = new ResultsTable();
+                            table.incrementCounter();
+                            table.addValue("Large", 1.23456789);
+                            table.addValue("Small", 0.000123456789);
+                            start.await();
+                            CsvTableIO.writeResultsTableCsv(csv, table, Arrays.asList("Large", "Small"));
+                            return Files.readAllLines(csv.toPath()).get(1);
+                        }
+                    }));
+                }
+                for (java.util.concurrent.Future<String> text : texts) {
+                    assertEquals("round " + round, "1.235,1.235E-4,", text.get());
+                }
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
     public void writeResultsTableCsv_honorsOrderedObjectColumns() throws Exception {
         ResultsTable table = new ResultsTable();
         table.incrementCounter();

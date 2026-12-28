@@ -502,7 +502,13 @@ public final class CsvTableIO {
 
     private static String resultsTableValue(ResultsTable table, String col, int row) {
         try {
-            String stringValue = table.getStringValue(col, row);
+            // ImageJ formats every table through shared static objects that it creates on
+            // first use without a lock. Images are saved from several threads, and a clash
+            // would fall through to the unrounded value below.
+            String stringValue;
+            synchronized (CsvTableIO.class) {
+                stringValue = table.getStringValue(col, row);
+            }
             if (stringValue != null) {
                 return stringValue;
             }
