@@ -22,7 +22,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-import loci.formats.ImageReader;
 import loci.formats.Memoizer;
 import loci.plugins.BF;
 import loci.plugins.in.ImporterOptions;
@@ -244,7 +243,7 @@ public class LifIO {
         lifFile = requireReadableLifFile(lifFile);
         // First, determine total series count using a lightweight reader
         int totalSeries;
-        try (Memoizer reader = new Memoizer(new ImageReader())) {
+        try (Memoizer reader = new CachedImageReader()) {
             reader.setId(lifFile.getAbsolutePath());
             totalSeries = reader.getSeriesCount();
         }
@@ -280,7 +279,7 @@ public class LifIO {
 
         BioFormatsRuntime.markUsage();
         int totalSeries;
-        try (Memoizer reader = new Memoizer(new ImageReader())) {
+        try (Memoizer reader = new CachedImageReader()) {
             reader.setId(lifFile.getAbsolutePath());
             totalSeries = reader.getSeriesCount();
         }
@@ -339,7 +338,7 @@ public class LifIO {
     public static int getSeriesCount(File lifFile) throws Exception {
         BioFormatsRuntime.markUsage();
         lifFile = requireReadableLifFile(lifFile);
-        try (Memoizer reader = new Memoizer(new ImageReader())) {
+        try (Memoizer reader = new CachedImageReader()) {
             reader.setId(lifFile.getAbsolutePath());
             return reader.getSeriesCount();
         }
@@ -355,7 +354,7 @@ public class LifIO {
         lifFile = requireReadableLifFile(lifFile);
         List<SeriesMeta> metas = new ArrayList<>();
         loci.formats.meta.MetadataStore store = loci.formats.MetadataTools.createOMEXMLMetadata();
-        try (Memoizer reader = new Memoizer(new ImageReader())) {
+        try (Memoizer reader = new CachedImageReader()) {
             reader.setMetadataStore(store);
             reader.setId(lifFile.getAbsolutePath());
             int total = reader.getSeriesCount();

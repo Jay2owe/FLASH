@@ -4,7 +4,6 @@ import flash.pipeline.naming.ImageNameParser;
 import flash.pipeline.runtime.BioFormatsRuntime;
 import ij.IJ;
 import ij.ImagePlus;
-import loci.formats.ImageReader;
 import loci.formats.MetadataTools;
 import loci.formats.Memoizer;
 import loci.formats.meta.IMetadata;
@@ -394,7 +393,7 @@ public class DeferredImageSupplier {
         this.containerDisplayName = lifFile.getName();
         BioFormatsRuntime.markUsage();
         int localCount;
-        Memoizer reader = new Memoizer(new ImageReader());
+        Memoizer reader = new CachedImageReader();
         try {
             reader.setId(lifFile.getAbsolutePath());
             localCount = reader.getSeriesCount();
@@ -450,7 +449,7 @@ public class DeferredImageSupplier {
                 throw new IllegalArgumentException("multiContainer: container at index " + c + " is null");
             }
             int totalInContainer;
-            Memoizer reader = new Memoizer(new ImageReader());
+            Memoizer reader = new CachedImageReader();
             try {
                 reader.setId(container.getAbsolutePath());
                 totalInContainer = reader.getSeriesCount();
@@ -732,7 +731,7 @@ public class DeferredImageSupplier {
         SeriesRef ref = seriesRefs.get(seriesIndex);
         File container = containerFiles.get(ref.containerIndex);
         BioFormatsRuntime.markUsage();
-        Memoizer reader = new Memoizer(new ImageReader());
+        Memoizer reader = new CachedImageReader();
         try {
             reader.setId(container.getAbsolutePath());
             reader.setSeries(ref.localSeriesIndex);
@@ -774,7 +773,7 @@ public class DeferredImageSupplier {
     }
 
     private String[] readSeriesNamesForContainer(File container) throws Exception {
-        Memoizer reader = new Memoizer(new ImageReader());
+        Memoizer reader = new CachedImageReader();
         try {
             reader.setId(container.getAbsolutePath());
             int n = reader.getSeriesCount();
@@ -1250,7 +1249,7 @@ public class DeferredImageSupplier {
             double pw = 1.0, ph = 1.0, pd = 1.0;
             String unit = "pixel";
             loci.formats.meta.MetadataStore store = loci.formats.MetadataTools.createOMEXMLMetadata();
-            Memoizer reader = new Memoizer(new ImageReader());
+            Memoizer reader = new CachedImageReader();
             try {
                 reader.setMetadataStore(store);
                 reader.setId(f.getAbsolutePath());

@@ -26,7 +26,7 @@ import java.util.Hashtable;
 import java.util.TreeMap;
 
 import loci.common.services.ServiceFactory;
-import loci.formats.ImageReader;
+import flash.pipeline.io.CachedImageReader;
 import loci.formats.Memoizer;
 import loci.formats.meta.IMetadata;
 import loci.formats.meta.MetadataRetrieve;
@@ -191,7 +191,7 @@ public final class MetadataDiagnostics {
 
         OMEXMLService service = new ServiceFactory().getInstance(OMEXMLService.class);
         IMetadata meta = service.createOMEXMLMetadata();
-        Memoizer reader = new Memoizer(new ImageReader());
+        Memoizer reader = new CachedImageReader();
         try {
             reader.setMetadataStore(meta);
             reader.setId(imageFile.getAbsolutePath());
@@ -298,7 +298,7 @@ public final class MetadataDiagnostics {
     private static void readOne(File f, List<SeriesInfo> out) throws Exception {
         OMEXMLService service = new ServiceFactory().getInstance(OMEXMLService.class);
         IMetadata meta = service.createOMEXMLMetadata();
-        Memoizer reader = new Memoizer(new ImageReader());
+        Memoizer reader = new CachedImageReader();
         try {
             reader.setMetadataStore(meta);
             reader.setId(f.getAbsolutePath());

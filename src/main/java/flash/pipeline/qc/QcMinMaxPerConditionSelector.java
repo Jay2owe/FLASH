@@ -15,7 +15,7 @@ import flash.pipeline.zslice.ZSliceConfig;
 import flash.pipeline.zslice.ZSliceConfigIO;
 import flash.pipeline.zslice.ZSliceRange;
 import loci.formats.FormatTools;
-import loci.formats.ImageReader;
+import flash.pipeline.io.CachedImageReader;
 import loci.formats.Memoizer;
 
 import java.io.BufferedReader;
@@ -1361,7 +1361,7 @@ public final class QcMinMaxPerConditionSelector {
                                                  ZSliceConfig zSliceConfig) throws Exception {
         File sourceFile = supplier.getContainerFileForSeries(candidate.seriesIndex);
         int localSeriesIndex = supplier.getLocalSeriesIndexForSeries(candidate.seriesIndex);
-        try (Memoizer reader = new Memoizer(new ImageReader())) {
+        try (Memoizer reader = new CachedImageReader()) {
             reader.setId(sourceFile.getAbsolutePath());
             return loadCandidate(reader, candidate, localSeriesIndex, qcChannels, zSliceConfig);
         }
@@ -1518,7 +1518,7 @@ public final class QcMinMaxPerConditionSelector {
         if (requestedThreads <= 1) return 1;
 
         long bytesPerTask;
-        try (Memoizer reader = new Memoizer(new ImageReader())) {
+        try (Memoizer reader = new CachedImageReader()) {
             reader.setId(lifFile.getAbsolutePath());
             reader.setSeries(Math.max(0, estimateSeriesIndex));
             int sizeX = Math.max(1, reader.getSizeX());
@@ -1551,7 +1551,7 @@ public final class QcMinMaxPerConditionSelector {
         if (supplier == null) return requestedThreads;
 
         long bytesPerTask;
-        try (Memoizer reader = new Memoizer(new ImageReader())) {
+        try (Memoizer reader = new CachedImageReader()) {
             File source = supplier.getContainerFileForSeries(estimateSeriesIndex);
             int localSeriesIndex = supplier.getLocalSeriesIndexForSeries(estimateSeriesIndex);
             reader.setId(source.getAbsolutePath());
