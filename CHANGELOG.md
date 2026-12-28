@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Negative numbers in saved tables are numbers again. Since 5.0.0 they were written with a
+  leading apostrophe (`'-12.5`), so a later step read them as 0 or left them out, which could
+  shift averages of measures that can be negative, such as Pearson correlation and Moran's I.
+  Tables saved by 5.0.0 to 5.4.0 are now read correctly. Re-run aggregation, statistics and
+  exports for projects with negative values; the measurements need no re-run.
+
 ## [5.4.0] - 2026-12-14
 
 - Run selected FLASH project stages from Java or Groovy and inspect reported failures and output folders.
