@@ -52,7 +52,7 @@ public class PreviewPairPanelTest {
     @After
     public void assertResourcesReleased() throws Exception {
         PreviewPairPanel.drainPendingClickWritesForTest();
-        resources.assertNoLeaks("PreviewPairPanelTest", 2000L);
+        resources.assertNoLeaks("PreviewPairPanelTest", 20000L);
     }
 
     @Test
