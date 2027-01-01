@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [5.5.0] - 2027-01-01
 
 ### Fixed
 - Negative numbers in saved tables are numbers again. Since 5.0.0 they were written with a
@@ -8,6 +8,17 @@
   shift averages of measures that can be negative, such as Pearson correlation and Moran's I.
   Tables saved by 5.0.0 to 5.4.0 are now read correctly. Re-run aggregation, statistics and
   exports for projects with negative values; the measurements need no re-run.
+- A project that was copied or moved no longer reads images from its old folder. The hidden
+  `.bfmemo` file beside each image remembered where the image used to be. After a copy, the
+  step that picks the dimmest and brightest example images could read the original project.
+- Spatial intensity results are no longer left blank by chance. Memory that Java had not yet
+  cleaned up was counted as in use, so an image could be skipped although there was room.
+  Re-run Spatial Analysis where the Log says "skipped because estimated allocation" and the
+  spatial columns are blank. Values that were already filled in do not change.
+- Numbers in saved tables stay rounded when several images are saved at the same time.
+
+### Changed
+- The test suite runs in several processes and finishes in about a quarter of the time.
 
 ## [5.4.0] - 2026-12-14
 
@@ -81,6 +92,7 @@ Local candidate (lab copy only); its changes are released in 5.3.0.
 - Remove empty run-record folders when cancelling before any output is recorded.
 - Open the main window without loading every recent project's source images.
 
+[5.5.0]: https://github.com/Jay2owe/FLASH/compare/v5.4.0...v5.5.0
 [5.3.0]: https://github.com/Jay2owe/FLASH/compare/v5.1.1...v5.3.0
 [5.1.1]: https://github.com/Jay2owe/FLASH/compare/v5.0.0...v5.1.1
 [5.2.0]: https://github.com/Jay2owe/FLASH/compare/v5.0.0...fix/quantification-audit-20261001

@@ -17,8 +17,8 @@ authors:
 repository-code: "https://github.com/Jay2owe/FLASH"
 url: "https://github.com/Jay2owe/FLASH"
 license: BSD-3-Clause
-version: 5.4.0
-date-released: 2026-12-14
+version: 5.5.0
+date-released: 2027-01-01
 keywords:
   - fiji
   - imagej
